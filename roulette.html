@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>番号ルーレット</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        color: white;
+        font-family: sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        text-align: center;
+    }
+
+    .container {
+        width: 100%;
+    }
+
+    h1 {
+        font-size: 3rem;
+        margin-bottom: 30px;
+    }
+
+    #number {
+        font-size: 12rem;
+        font-weight: bold;
+        margin: 40px 0;
+        color: #00ffcc;
+    }
+
+    button {
+        font-size: 2rem;
+        padding: 15px 40px;
+        margin: 10px;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+    }
+
+    #startBtn {
+        background: #28a745;
+        color: white;
+    }
+
+    #stopBtn {
+        background: #dc3545;
+        color: white;
+    }
+
+    #fullscreenBtn {
+        background: #007bff;
+        color: white;
+    }
+
+    #resetBtn {
+        background: #ffc107;
+        color: black;
+    }
+
+    #remaining {
+        margin-top: 30px;
+        font-size: 2rem;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>番号ルーレット</h1>
+
+    <div id="number">?</div>
+
+    <button id="startBtn">START</button>
+    <button id="stopBtn">STOP</button>
+    <button id="fullscreenBtn">全画面</button>
+    <button id="resetBtn">リセット</button>
+
+    <div id="remaining"></div>
+</div>
+
+<script>
+    let numbers = [];
+    resetNumbers();
+
+    let interval = null;
+    let currentNumber = null;
+
+    const numberDisplay = document.getElementById("number");
+    const remainingDisplay = document.getElementById("remaining");
+
+    function resetNumbers() {
+        numbers = [];
+        for (let i = 1; i <= 38; i++) {
+            numbers.push(i);
+        }
+    }
+
+    function updateRemaining() {
+        remainingDisplay.textContent =
+            `残り: ${numbers.length} 人`;
+    }
+
+    updateRemaining();
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+
+        if (numbers.length === 0) {
+            alert("全員選ばれました。リセットします。");
+            resetNumbers();
+            updateRemaining();
+        }
+
+        clearInterval(interval);
+
+        interval = setInterval(() => {
+            currentNumber =
+                numbers[Math.floor(Math.random() * numbers.length)];
+
+            numberDisplay.textContent = currentNumber;
+        }, 50);
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => {
+
+        clearInterval(interval);
+
+        if (currentNumber !== null) {
+
+            numbers = numbers.filter(n => n !== currentNumber);
+
+            numberDisplay.textContent = currentNumber;
+
+            updateRemaining();
+        }
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+        clearInterval(interval);
+        resetNumbers();
+        numberDisplay.textContent = "?";
+        updateRemaining();
+    });
+</script>
+
+</body>
+</html>
